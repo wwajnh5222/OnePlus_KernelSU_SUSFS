@@ -30,7 +30,7 @@ This repository builds **OnePlus (Oppo/Realme) device kernels** with GitHub Acti
 | Workflow | Purpose | Notes |
 |:---|:---|:---|
 | `build-kernel-release.yml` | Batch build & optional release | Select `A15+16` / `A15` / `A16` or a GKI filter |
-| `oneplus-custom.yml` | Custom single-device build | 158 device versions, custom kernel version name & build time |
+| `oneplus-custom.yml` | Custom single-device build | 159 device versions, custom kernel version name & build time |
 
 ## ✨ Features
 
@@ -65,6 +65,25 @@ This repository builds **OnePlus (Oppo/Realme) device kernels** with GitHub Acti
    - `AnyKernel3.zip` — flashable zip (recommended; flash via custom Recovery or KSU manager)
 
 > 💡 SUSFS refs are resolved automatically from [susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) (latest `gki-androidXX-Y.Y` branch commit) — no manual input required. To pin a specific commit instead, see [Custom Commit Configuration](#-custom-commit-configuration).
+
+## 📱 OPPO Reno8 Pro+ (oki / PFZM10 / MT6895)
+
+| Item | Value |
+|:---|:---|
+| Kernel source | `oppo-source/android_kernel_oppo_mt6895` @ `oppo/mt6895_v_15.0.0_reno8_pro_plus` (ColorOS 15.0.0.700(CN01)) |
+| Kernel version | **5.10.209** (android12-5.10, KMI 9) |
+| Modules source (required) | `oppo-source/android_kernel_modules_oppo_mt6895`, same branch — `vendor/` must sit **beside** `kernel-5.10/` |
+| Device config | [`configs/a15/OPPO-Reno8ProPlus-5.10.209.json`](configs/a15/OPPO-Reno8ProPlus-5.10.209.json) |
+| Repo manifest | [`manifests/a15/oppo_reno8proplus_5.10.209_v.xml`](manifests/a15/oppo_reno8proplus_5.10.209_v.xml) |
+
+Build it via `OnePlus Custom Kernel Build` → `OPPO-Reno8ProPlus-5.10.209 (A15)`, or via the batch workflow's `A15` filter.
+
+Notes:
+
+- OPPO has **not** published source for ColorOS 15.0.0.900 / kernel 5.10.226. The `mt6895` repos contain only 9 branches and 0 tags, the newest sync being `PFZM10_15.0.0.700(CN01)` (2025-04). 5.10.209 is the newest oki source that exists publicly.
+- `gki_defconfig` enables `CONFIG_MODVERSIONS=y`, so the kernel's `same_magic()` skips the UTS_RELEASE word and only compares symbol CRCs. A 5.10.209 image therefore *may* boot on a 5.10.226 ROM; if CRCs drifted between the two sublevels the vendor modules fail with `disagrees about version of symbol` (no WiFi / camera / UFS). In that case wait for OPPO to publish the 226 tree.
+- Only `Image` is built — the stock `vendor_dlkm` / `vendor_boot` modules are reused.
+- This device sets `patch_tolerant: true`: OnePlus-only optional patches that do not apply to the OPPO tree are skipped with a `::warning::` instead of aborting the build.
 
 ## 🔧 Custom Commit Configuration
 
@@ -152,7 +171,7 @@ A commit is a hash string representing the state of a repository at a certain po
 | 工作流 | 用途 | 说明 |
 |:---|:---|:---|
 | `build-kernel-release.yml` | 批量构建 & 可选发布 | 选择 `A15+16` / `A15` / `A16` 或 GKI 过滤 |
-| `oneplus-custom.yml` | 自定义单设备构建 | 158 个设备版本、自定义内核版本名与构建时间 |
+| `oneplus-custom.yml` | 自定义单设备构建 | 159 个设备版本、自定义内核版本名与构建时间 |
 
 ## ✨ 功能特性
 
@@ -187,6 +206,25 @@ A commit is a hash string representing the state of a repository at a certain po
    - `AnyKernel3.zip` —— 卡刷包（推荐，配合自定义 Recovery 或 KSU 管理器刷入）
 
 > 💡 SUSFS 引用自动从 [susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) 解析（对应 `gki-androidXX-Y.Y` 分支最新提交），无需手动填写。如需固定某个提交，见 [自定义提交配置](#-自定义提交配置)。
+
+## 📱 OPPO Reno8 Pro+（oki / PFZM10 / MT6895）
+
+| 项目 | 值 |
+|:---|:---|
+| 内核源码 | `oppo-source/android_kernel_oppo_mt6895` @ `oppo/mt6895_v_15.0.0_reno8_pro_plus`（ColorOS 15.0.0.700(CN01)） |
+| 内核版本 | **5.10.209**（android12-5.10，KMI 9） |
+| 模块源码（必需） | `oppo-source/android_kernel_modules_oppo_mt6895`，同分支 —— `vendor/` 必须与 `kernel-5.10/` **同级** |
+| 机型配置 | [`configs/a15/OPPO-Reno8ProPlus-5.10.209.json`](configs/a15/OPPO-Reno8ProPlus-5.10.209.json) |
+| 源码清单 | [`manifests/a15/oppo_reno8proplus_5.10.209_v.xml`](manifests/a15/oppo_reno8proplus_5.10.209_v.xml) |
+
+构建方式：`OnePlus Custom Kernel Build` → 选 `OPPO-Reno8ProPlus-5.10.209 (A15)`；或在批量工作流里选 `A15`。
+
+注意事项：
+
+- OPPO **尚未**发布 ColorOS 15.0.0.900 / 内核 5.10.226 的源码：mt6895 两个仓库都只有 9 个分支、0 个 tag，最新同步是 `PFZM10_15.0.0.700(CN01)`（2025-04）。目前公开可用的最新 oki 源码就是 5.10.209。
+- `gki_defconfig` 打开了 `CONFIG_MODVERSIONS=y`，内核的 `same_magic()` 会跳过 UTS_RELEASE 首段、只比较符号 CRC，所以 5.10.209 的 Image 在 5.10.226 系统上**有机会**直接可用；若两个小版本之间导出符号 CRC 有漂移，vendor 模块会报 `disagrees about version of symbol`（表现为无 WiFi / 无相机 / 存储异常），那就只能等 OPPO 放出 226 的源码。
+- 只编译 `Image`，不编译 vendor 模块，沿用系统自带的 `vendor_dlkm` / `vendor_boot` 模块。
+- 本机型开启了 `patch_tolerant: true`：打不上的一加专有可选补丁会打印 `::warning::` 后跳过，而不是让整次构建失败。
 
 ## 🔧 自定义提交配置
 

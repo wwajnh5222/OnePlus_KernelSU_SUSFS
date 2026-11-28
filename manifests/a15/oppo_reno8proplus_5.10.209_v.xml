@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OPPO Reno8 Pro+ 5G (PFZM10, 设备代号 oki, MT6895 / 天玑 8100-MAX)
+  ColorOS 15.0.0.700(CN01) 官方开源内核：5.10.209 / android12-5.10 / KMI 9
+
+  上游：
+    kernel  https://github.com/oppo-source/android_kernel_oppo_mt6895
+    modules https://github.com/oppo-source/android_kernel_modules_oppo_mt6895
+  两个仓库的分支都叫 oppo/mt6895_v_15.0.0_reno8_pro_plus，
+  提交信息 "Synchronize code for OPPO PFZM10_15.0.0.700(CN01)"（2025-04-21）。
+
+  为什么 modules 仓库必须同步（与 OnePlus 设备不同，OPPO 树不能单独编译）：
+  * 内核源码树里大量路径是指向源码树“外面”的符号链接，例如
+      kernel-5.10/kernel/kernel/oplus_cpu -> ../../vendor/oplus/kernel/cpu
+      kernel-5.10/drivers/soc/oplus/dfr  -> ../../../../vendor/oplus/kernel/dfr
+    也就是 OPPO 官方布局是 ROOT/{kernel-5.10, vendor, kernel/build}，
+    vendor/ 与 kernel/build/ 都在 modules 仓库里。
+  * 只用 kernel 仓库会在 make gki_defconfig 阶段直接失败：
+      init/Kconfig:858: can't open file "kernel/oplus_cpu/sched/Kconfig"
+  * modules 项目用 path="./" 解包到 $CONFIG 根目录，正好还原官方布局；
+    它自带的 kernel/kernel-5.10 -> ../kernel-5.10 软链也指向本 manifest 里的内核路径。
+
+  本流水线只构建 arch/arm64/boot/Image（gki_defconfig），不编译 vendor 模块。
+-->
+<manifest>
+  <remote fetch="https://git.codelinaro.org/clo/la" name="clo" review="codelinaro.org"/>
+  <default remote="clo" revision="kernel.build.lnx.1.0" sync-j="8"/>
+  <remote fetch="https://github.com/oppo-source" name="oppo"/>
+  <remote fetch="https://github.com/WildKernels" name="wild"/>
+  <project remote="wild" name="AnyKernel3" path="AnyKernel3" revision="0b46673ae91aee8d60bd6ee257b4d56d3f6a0114"/>
+  <project remote="oppo" name="android_kernel_oppo_mt6895" path="kernel-5.10" revision="f155166540abccab1b75a1731faced819281a2c5">
+    <linkfile dest="kernel_platform/common" src="."/>
+  </project>
+  <project remote="oppo" name="android_kernel_modules_oppo_mt6895" path="./" revision="oppo/mt6895_v_15.0.0_reno8_pro_plus"/>
+  <project remote="clo" name="kernel/prebuilts/build-tools" path="kernel_platform/prebuilts/kernel-build-tools" revision="10ab783184f77d3ea15bf666426a7138b0f62bfc" upstream="refs/heads/ks-kernel.lnx.1.0.r1-rel"/>
+  <project remote="clo" name="kernelplatform/prebuilts-master/clang/host/linux-x86" path="kernel_platform/prebuilts-master/clang/host/linux-x86" revision="0fc3d01a780023469b7acc18c56a9cf5099a6d6c" upstream="refs/heads/ks-kernel.lnx.1.0.r1-rel"/>
+</manifest>

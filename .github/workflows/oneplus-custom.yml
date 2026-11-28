@@ -89,6 +89,7 @@ on:
           - "OnePlus-13T-6.6.66 (A15)"
           - "OnePlus-13R-6.1.118 (A15)"
           - "OnePlus-13R-6.1.75 (A15)"
+          - "OPPO-Reno8ProPlus-5.10.209 (A15)"
       op_model_a16:
         description: '选择要构建的设备（A16）'
         required: false
