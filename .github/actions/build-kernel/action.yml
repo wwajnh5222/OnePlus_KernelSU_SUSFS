@@ -493,6 +493,22 @@ runs:
         DEBUG_ZIP_NAME="debug_${MODEL_FLAT}_${OP_OS_VERSION}.zip"
         echo "DEBUG_ZIP_NAME=$DEBUG_ZIP_NAME" >> "$GITHUB_ENV"
 
+        # ------------------------------------------------------------------
+        # 可选：宽容补丁模式（OPPO oki 等非 OnePlusOSS 源码树用）
+        # 通过 BASH_ENV 给后续所有 bash 步骤注入一个 patch 包装函数：
+        # 补丁打不上时打印 ::warning:: 并跳过，而不是让整次构建失败。
+        # 只有机型 config 里写了 "patch_tolerant": true 才会启用。
+        # ------------------------------------------------------------------
+        if [ "${OP_PATCH_TOLERANT:-false}" = "true" ]; then
+          PATCH_TOLERANCE_HOOK="$GITHUB_WORKSPACE/scripts/oppo_compat/patch_tolerance.sh"
+          if [ -f "$PATCH_TOLERANCE_HOOK" ]; then
+            echo "BASH_ENV=$PATCH_TOLERANCE_HOOK" >> "$GITHUB_ENV"
+            echo "::notice::patch tolerance enabled (OP_PATCH_TOLERANT=true, hook: $PATCH_TOLERANCE_HOOK)"
+          else
+            echo "::warning::OP_PATCH_TOLERANT=true but $PATCH_TOLERANCE_HOOK is missing; patches stay strict"
+          fi
+        fi
+
     - name: Set Kernel build-tools to Path
       shell: bash
       run: |
@@ -1965,8 +1981,12 @@ runs:
           echo "Hmbird not enabled, skipping fengchi patch"
         fi
 
-        echo "Patching module intercept and overlay mechanism"
-        patch -p1 < "$KERNEL_PATCHES_FOLDER/oneplus/module_overlay/0001-module-Add-module-intercept-and-overlay-mechanism-$ANDROID_VER-$KERNEL_VER.patch"
+        if [ "${OP_MODULE_OVERLAY:-true}" = "true" ]; then
+          echo "Patching module intercept and overlay mechanism"
+          patch -p1 < "$KERNEL_PATCHES_FOLDER/oneplus/module_overlay/0001-module-Add-module-intercept-and-overlay-mechanism-$ANDROID_VER-$KERNEL_VER.patch"
+        else
+          echo "Module overlay disabled (OP_MODULE_OVERLAY=false), skipping patch"
+        fi
         if [ -d "$COMMON_KERNEL_FOLDER/kernel/module/module_overlay/" ]; then
           chmod +x ./kernel/module/module_overlay/convert_overlay.sh
         elif [ -d "$COMMON_KERNEL_FOLDER/kernel/module_overlay/" ]; then
