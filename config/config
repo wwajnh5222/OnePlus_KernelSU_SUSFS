@@ -14,12 +14,18 @@
 # ================================================================
 
 # 是否启用自定义提交 (true/false)
-custom=false
+custom=true
 
 # ==================== SUSFS 各分支的 commit hash ====================
 # 仅当 custom=true 时生效
-gki-android12-5.10=
-gki-android13-5.15=
-gki-android14-6.1=
-gki-android15-6.6=
-gki-android16-6.12=
+#
+# 2026-12-08: 所有 GKI 分支统一回退到 #19 构建所用的 SUSFS 快照（2026-11-28）。
+#   原因: 2026-12-05 上游 b6cd638a 将 KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS 改为编译期
+#   从内核符号表剔除符号（scripts/kallsyms.c 前缀匹配，前缀表含 "g" 等过宽项，
+#   上游 issue #60 已确认该缺陷），#24 构建刷入后无法开机，#19 正常。
+#   注意: 管理器（FinaSU / KernelSU APK）不受本文件影响，仍按 build_channel 取最新/正式。
+gki-android12-5.10=6205b1e5c24710b3b07505a2e6984dbba7dcf6a6
+gki-android13-5.15=3bd8b4511c580bd4f956e301cc8841a7324202be
+gki-android14-6.1=795ea7abd1049927665d36935b546a13a9d04a4f
+gki-android15-6.6=27dd26e169d1ccec7b4d48bb2d157aaa90bb18a5
+gki-android16-6.12=936738f95f99304812a1a6056ee89a30edefb247
